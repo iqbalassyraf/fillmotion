@@ -1,0 +1,19 @@
+{
+  "name": "fillmotion",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Gemini & Antigravity Product Film Studio in code with Remotion (Iqbal Assyraf / Archtificial, MIT).",
+  "scripts": {
+    "test:ts": "node --import tsx --test tests/kit.test.ts tests/scripts.test.ts",
+    "test:ext": "python3 tests/validate_extension.py && bash -n install.sh",
+    "test:py": "uv run --with numpy --with imageio-ffmpeg python3 -m unittest discover -s tests -p \"test_*.py\" -v",
+    "test": "npm run test:ext && npm run test:ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.0"
+  }
+}

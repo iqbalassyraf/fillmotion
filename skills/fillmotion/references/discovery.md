@@ -1,63 +1,34 @@
 # Discovery: learn the product before drawing a frame
 
-The film is judged against the product's own look. Collect it first, write it down, and treat it as law. Output: `videos/BRAND.md` (template: `templates/BRAND.md`), and `findings.md` if you use planning files.
+The film is judged against the product's own look. Collect it first, write it down into `videos/BRAND.md`, and treat it as law. Record paths and decisions in `videos/.fillmotion-state.json` so context compactions never erase verified facts.
 
-## Where to look
+## 4 Parallel Research Sweeps
 
-Run 3 or 4 read-only sweeps in parallel (using `research` subagents via `invoke_subagent` in Antigravity, or parallel read-only exploration passes in Gemini CLI), one topic each, and ask each to return paths, values and quotes. Do not ask for opinions.
+Run 4 read-only sweeps in parallel (via `invoke_subagent` with `TypeName: "research"` or `agents/film-discoverer.md` in Antigravity, or parallel search/read batches in Gemini CLI). Require exact file paths, line numbers, raw hex tokens, and verbatim quotes — no speculation.
 
-1. **Rules and voice.**
-   - Files: `GEMINI.md`, `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `CONTRIBUTING.md`, `docs/brand*`, `docs/design*`, style guides, `DOCUMENTATION.md`.
-   - Memory notes or existing skill files, if present.
-   - Extract, with the source of each rule:
-     - hard rules (casing, dashes, reading level, banned words)
-     - design rules (radius, borders, shadows, mono usage, letter spacing)
-     - claims and legal limits, approved taglines
-2. **Tokens.**
-   - Files: the global CSS (`globals.css`, `@theme`, CSS variables), the Tailwind config, theme files.
-   - Extract: background, foreground, muted, card, border and accent in dark and light, plus hover and pressed states.
-   - Also: radius, fonts and where they load from, and the easing curves and springs the UI uses (grep `cubic-bezier`, `spring`, `transition`).
-3. **Components and signature elements.**
-   - Button variants, markers or status glyphs, stamps, badges, spinners and loaders (and how submit buttons show loading), avatars, toggles, cards.
-   - Brand icons for partner names, and the logo (SVG, component or model).
-   - Anything the landing page uses as a signature: dashed outlines, dithers, hatch bands, ornaments.
-   - For each: path, props, and whether it runs its own clock (motion libraries, `requestAnimationFrame`, `setInterval`, CSS keyframes, shader libraries, async image state).
-4. **Features on screen.**
-   - For each feature the film will show: the real screen or component, its copy, and the states it moves through.
-   - Also the demo data the landing already uses, and any fake-data preview routes.
-5. **Old video work, if any:** what to keep, what was tried and dropped, licenses of music and SFX.
+### Sweep 1 — Rules, Voice & Claims
+- Inspect `GEMINI.md`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `docs/brand*`, pricing sections, and legal/compliance pages.
+- Extract: exact casing (`GridWork`, `RedHand`), heading case/period rules, dash rules (`—` vs `–`), mono usage, approved taglines, and **Claims** boundaries (what it actually does vs forbidden pricing/ROI exaggerations).
+
+### Sweep 2 — Design Tokens, Fonts & Textures
+- Inspect `globals.css`, `@theme`, `tailwind.config.*`, and root layout font imports (`layout.tsx`).
+- Extract: exact hex values (`#171715`, `#f7f6f2`, status greens/ambers/reds, borders), radii per component class, Tailwind version (`v4` vs `v3`), Google/Fontsource fonts (for offline `@fontsource*` loading in `videos/`), CSS easing curves (`cubic-bezier`), and texture primitives (coordinate grids, dot grids, noise).
+
+### Sweep 3 — Logos, Partner Icons & Component Clocks
+- Inspect brand logo components, `public/logos/**`, icon libraries, and interactive UI views intended for the video.
+- Flag every component that runs an internal clock (`framer-motion`, `motion`, `@xyflow/react`, `requestAnimationFrame`, `setInterval`, CSS `@keyframes`, async `Avatar` / `next/image`) → label **Import as-is**, **Frame-driven twin**, or **Vector redraw**.
+- Inspect SVG logos for tiny viewBoxes (`< 32 px`, unsuitable for 120 px+ punchline blowups) and static gradient/pattern IDs (rewrite with `React.useId()`).
+
+### Sweep 4 — Core Features & Deterministic Demo Data
+- Locate the real user workflows, sample datasets (`SAMPLE_*`), pure math/engine functions, and export formats (`.tf`, `.drawio`, PDFs, etc.).
+- If engines are pure TypeScript, compute and store ground-truth demo figures in `src/videos/<film>/demo-data.ts` rather than inventing numbers.
 
 ## Tour the live site
 
-Open the landing page at desktop width using Antigravity's `browser` subagent (`invoke_subagent` with `TypeName: "browser"` — or your local preview/Playwright browser in Gemini CLI).
-- Scroll every section.
-- Inspect screenshots with `view_file` (where available) and note findings in `findings.md` right after every two screenshots: layout (framed or full bleed?), colors on screen, type sizes, how CTAs look and press, animated demos, how the logo (or any character) moves, how partner logos are shown.
-- Browser screenshots do not persist across turns, so write findings down right away.
-
-## The logo and any brand element
-
-- Find the logo as SVG (paths you can draw on), plus any animated version: Lottie, Rive, or a component driven by code.
-- Note whether the product has a mascot or character. Only then can one appear in the film, and only if the user picks it in the interview.
-- If a mascot is chosen and has a model or animation code, find its pure functions and drive them from `t`. Never render a component that runs its own clock. If only an SVG exists, animate its transforms from `t`.
-- If anything animates, render a pose sheet still before scene work.
+If the app has a running dev preview or public URL, open it at desktop width using Antigravity's `browser` subagent (`invoke_subagent` with `TypeName: "browser"` — or Playwright in Gemini CLI):
+- Scroll every hero/feature section and capture key UI states.
+- Inspect screenshots directly (`view_file`) and note spacing, borders, CTA hover/active look, and live typography scale before moving on.
 
 ## Feed the interview
 
-Stop discovery once you can name the real options: the product's features and screens, its components worth showing, its logo, a mascot if one exists, partner or integration logos, any brand texture.
-Then run the interview ([interview.md](interview.md)) before the full brand kit. Finish discovery on what the user chose.
-
-## Write BRAND.md
-
-Fill `templates/BRAND.md`.
-- Every rule cites its source (file path or product owner quote).
-- Keep a "Components" table: import as is, frame-driven twin, or redraw, with the reason.
-- Keep a "Claims" section: what the product does, what it never does, approved lines.
-- Where the product says nothing, use the craft defaults in `SKILL.md` and mark them as defaults so the product owner can overrule them.
-
-## Ask when it matters
-
-Ask the user (`ask_question` in Antigravity, or concise numbered questions in Gemini CLI) only for choices the code cannot answer:
-- the audience and where it plays
-- which features to show
-- the music (and its license)
-- anything the brand rules contradict each other on
+Stop discovery once you can name the product's exact features, components, logo marks, partner icons, and textures. Then run the structured interview ([interview.md](interview.md)) and record all answers into `videos/BRAND.md` and `videos/.fillmotion-state.json`.

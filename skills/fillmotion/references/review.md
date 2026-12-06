@@ -1,52 +1,42 @@
-# Review loop: look at frames, fix, repeat
+# Review Loop & 10-Point Vision QA
 
-Stills are cheap; renders are not. Review in this order and inspect every rendered frame or sheet directly with `view_file` (or Gemini vision).
+Stills are cheap; full encodes are not. Inspect rendered frames directly with `view_file` (or Gemini multimodal vision) at every stage below.
 
-## 1. Stills at the moments that matter
-
-```bash
-npx tsx scripts/stills.ts out/review/vN 250 700 962 1130 --composition MyFilm
-npx tsx scripts/stills.ts out/review/vN-debug 1812 1860 --composition MyFilm --debug
-```
-
-(`bun scripts/stills.ts ...` works identically if Bun is installed.)
-
-- Frame numbers are at 60 fps: frame = seconds × 60, and seconds = bar and beat on the grid.
-- Look at full resolution for anything with small text. Stack several frames into one sheet using a full `ffmpeg` (not Remotion's bundled build, which lacks `tile` / `select` / `tmix`):
+## 1. Measure DOM Targets & Stills (`scripts/stills.ts`)
 
 ```bash
-F=$(command -v ffmpeg || python3 -c "import imageio_ffmpeg as i; print(i.get_ffmpeg_exe())")
-$F -v error -y -i a.png -i b.png -i c.png -i d.png -filter_complex \
-  "[0:v]scale=960:540[a];[1:v]scale=960:540[b];[2:v]scale=960:540[c];[3:v]scale=960:540[d];[a][b][c][d]xstack=inputs=4:layout=0_0|w0_0|0_h0|w0_h0" sheet.png
+./node_modules/.bin/tsx scripts/stills.ts out/review/debug 390 1075 1860 --composition MyFilm --debug
 ```
 
-## 2. A half-res draft, a contact sheet and a handoff sheet
+- Pass `<TargetLog showBoxes />` (and `<SafeZoneOverlay format={format} />` for vertical/square cuts) when `debug` is true.
+- Read the exact `x=.. y=.. box(left, top, width, height)` lines directly in the rendered PNG and write them into `layout.ts` + `.fillmotion-state.json`. Re-measure whenever upstream copy/padding changes.
+
+## 2. Contact & Handoff Sheets (`scripts/sheets.ts`)
+
+Never fight shell escaping or deprecated `-vsync` flags. Use `scripts/sheets.ts`:
 
 ```bash
-npx remotion render src/index.ts MyFilm out/review/draft.mp4 --scale=0.5 --codec=h264 --crf=24 --concurrency=6 --log=error
-$F -v error -y -i out/review/draft.mp4 -vf "select='not(mod(n\,24))',scale=240:135,tile=9x15:padding=4:color=0x333333" -frames:v 1 -vsync vfr contact.png
+# Half-res draft (fast check of full motion & pacing)
+./node_modules/.bin/remotion render src/index.ts MyFilm out/review/draft.mp4 --scale=0.5 --codec=h264 --crf=24 --concurrency=2 --log=error
+
+# Full timeline contact sheet (1 frame every 2s)
+./node_modules/.bin/tsx scripts/sheets.ts contact out/review/draft.mp4 out/review/contact.png --interval 2 --cols 6 --width 320
+
+# +/- 0.1s around major cuts / magic-move handoffs
+./node_modules/.bin/tsx scripts/sheets.ts handoffs out/review/draft.mp4 out/review/handoffs.png --cuts 4.0,6.0,12.0,18.0,20.0,28.0,36.0,48.0
 ```
 
-For the handoff sheet, select 8 frames every 0.1 s around each handoff (`eq(n\,N)+eq(n\,M)...`, one tile row each). If two windows overlap, `select` emits each frame only once and the rows shift. Keep the windows apart.
+## 3. 10-Point Gemini Multimodal Vision QA Rubric
 
-## 3. The checklist, every round
+Run this rubric on every draft (`agents/frame-critic.md`) before committing CPU time to a final render:
 
-- **Background:** one color. No invented shades. Surfaces only where the product has them.
-- **Borders:** none around floating elements. Lines only where they mean something.
-- **Text:**
-  - above everything, readable at 1080p, never off frame
-  - never covered by a cursor or chip
-  - never crossing other text in a move
-  - never re-centering while it builds
-- **Words:** fewer. Anything that restates the picture goes. Brand names have their logos.
-- **Loading states:** buttons keep their width.
-- **Textures:** calm behind UI, thinned behind words.
-- **Pacing:** something happens on every beat. No dead bar. Nothing too fast to read.
-- **Handoffs:** each lands exactly on its destination (debug-measured).
-- **Brand element (if any):** on brand, alive from the first second, nothing showing through its cut-outs.
-- **Loop:** the last frame equals frame 0 (decode and compare).
-- **Claims:** only what the product does. Human approval where the product requires it.
-
-## 4. Show the product owner
-
-Send frames or a draft as soon as a round is coherent (in Antigravity, embed style frames into an artifact carousel or share rendered files directly). Their notes come fast and precise ("remove the borders", "same background", "it's slow here"). Fold every note into `BRAND.md` or the prompt, so the next film starts from it.
+1. **Background Uniformity:** Frame `0`, transitions, and margins match exact hex (`#171715` / `#0a0a0a`) with zero gray banding or BT.601 wash-out.
+2. **Safe Zones:** Headlines, badges, and buttons stay comfortably inside preset margins (`16:9`: `96×72 px`; `9:16`: `72×220 px` clear of social HUD).
+3. **Zero Overlap & Slot Stability:** Text never touches other text, badges, or cursors. Word-by-word punchlines reserve full slots upfront so lines never shift horizontally while building.
+4. **TargetLog Alignment (`<= 4 px`):** Cursor tips and magic-move rects land inside `[data-target]` boxes on beat cues.
+5. **Width-Stable Loading Pills:** Status/loading pills keep identical width (`minWidth`) across idle, scanning, and done states.
+6. **Crisp Vectors & SVG Hygiene:** No jagged upscaled `< 32 px` icon SVGs inside large headings, no missing fills from duplicate SVG `<defs id>` collisions, and background-masked mark cut-outs.
+7. **No Empty "Dead" Panels:** Pre-populate subtle skeleton/teaser rows in multi-column screens before delayed data cards pop in.
+8. **Calm Textures Behind Words:** Grid/dot textures stay dimmed (`<= 0.12` opacity) behind dense UI and thin cleanly behind punchlines.
+9. **Poster Lockup Completeness:** Verify the `poster.jpg` timestamp lands when tagline, dual logos, producer lockup, and domain CTA pill are ALL settled on screen.
+10. **Seamless Loop & Handoffs:** `loop-seam.png` dissolves cleanly back to frame `0` (`0px>3` or `<= 0.1%` encoder delta), and `handoffs.png` shows zero hard pops or half-faded artifacts across cuts.

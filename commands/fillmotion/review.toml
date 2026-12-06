@@ -1,0 +1,10 @@
+description = "Run --debug DOM target measurement, generate contact & handoff sheets via sheets.ts, and execute the 10-point Vision QA rubric."
+prompt = """
+Run the Fillmotion v2.0 visual QA loop on `{{args}}`:
+1. Read `skills/fillmotion/references/review.md` and follow the 10-Point Gemini Multimodal Vision QA Rubric.
+2. Render `--debug` target stills at every cursor click and magic-move takeoff/landing frame using `scripts/stills.ts ... --debug`. Inspect the images directly, record exact `[data-target]` boxes into `src/videos/<film>/layout.ts` and `videos/.fillmotion-state.json`.
+3. Render a half-res draft (`--scale=0.5`), then generate `out/review/contact.png` and `out/review/handoffs.png` via `scripts/sheets.ts` (never hand-assemble deprecated `-vsync` commands).
+4. Inspect `contact.png`, `handoffs.png`, frame `0`, and the last frame against the 10-point rubric:
+   - Background pixel uniformity · Safe zones · Zero text/cursor/badge collisions · Target box accuracy (<= 4px) · Fixed-width buttons · Vector sharpness · No empty panels · Texture thinning behind words · Complete poster lockup · Zero seam jump.
+5. Fix any failures in scene components/layout before rendering final deliverables.
+"""

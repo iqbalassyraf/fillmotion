@@ -1,0 +1,39 @@
+name: Fillmotion CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: astral-sh/setup-uv@v4
+
+      - name: Install Node test dependencies
+        run: npm install
+
+      - name: Validate extension manifest, TOML commands, links, & installer
+        run: npm run test:ext
+
+      - name: Run TypeScript kit & CLI script unit tests
+        run: npm run test:ts
+
+      - name: Run Python audio, render-verify & mix tests
+        run: npm run test:py
+
+      - name: Smoke-test per-project install script
+        run: |
+          mkdir -p /tmp/smoke-repo
+          ./install.sh --project /tmp/smoke-repo --check
+          test -f /tmp/smoke-repo/.agent/skills/fillmotion/SKILL.md
+          test -f /tmp/smoke-repo/.gemini/commands/fillmotion/doctor.toml
+          rm -rf /tmp/smoke-repo

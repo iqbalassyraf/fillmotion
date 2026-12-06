@@ -7,7 +7,7 @@
 
 Segments are song bars, so every cut lands on a downbeat and the film's beat
 grid runs straight through the joins. Each cut gets a 5 ms fade so nothing
-clicks; the end fades out.
+clicks; the end fades out when fadeOutSeconds > 0.
 """
 
 import json
@@ -38,11 +38,11 @@ def find_ffmpeg() -> str:
 FF = find_ffmpeg()
 
 
-def decode(path):
+def decode(path: str):
     out = subprocess.run(
-        [FF, "-v", "error", "-i", path, "-ac", "2", "-ar", str(SR),
-         "-f", "s16le", "-acodec", "pcm_s16le", "-"],
-        check=True, capture_output=True,
+        [FF, "-v", "error", "-i", path, "-ac", "2", "-ar", str(SR), "-f", "s16le", "-acodec", "pcm_s16le", "-"],
+        check=True,
+        capture_output=True,
     ).stdout
     return np.frombuffer(out, dtype=np.int16).reshape(-1, 2).astype(np.float32) / 32768.0
 
@@ -57,16 +57,23 @@ def main():
 
     pieces = []
     for segment in edit["segments"]:
-        piece = song[int(round(at(segment["fromBar"]) * SR)): int(round(at(segment["toBar"]) * SR))].copy()
-        ramp = np.linspace(0, 1, FADE)[:, None]
-        if pieces:
-            piece[:FADE] *= ramp
-        piece[-FADE:] *= ramp[::-1]
+        piece = song[int(round(at(segment["fromBar"]) * SR)) : int(round(at(segment["toBar"]) * SR))].copy()
+        fade_len = min(FADE, len(piece))
+        if fade_len > 0:
+            ramp = np.linspace(0, 1, fade_len)[:, None]
+            if pieces:
+                piece[:fade_len] *= ramp
+            piece[-fade_len:] *= ramp[::-1]
         pieces.append(piece)
 
     film = np.concatenate(pieces)[: int(round(edit["duration"] * SR))]
-    fade = int(edit["fadeOutSeconds"] * SR)
-    film[-fade:] *= np.linspace(1, 0, fade)[:, None] ** 2
+    fade = min(len(film), int(edit.get("fadeOutSeconds", 0) * SR))
+    if fade > 0:
+        film[-fade:] *= np.linspace(1, 0, fade)[:, None] ** 2
+
+    out_dir = os.path.dirname(os.path.abspath(edit["out"]))
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
 
     with wave.open(edit["out"], "wb") as handle:
         handle.setnchannels(2)

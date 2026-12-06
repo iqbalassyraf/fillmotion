@@ -1,6 +1,32 @@
 {
   "name": "fillmotion",
-  "version": "1.0.0",
-  "description": "Make a showreel-grade product film (landing-page loop, launch video, promo, demo reel) in code with Remotion, built on the product's own design system, components and voice.",
-  "contextFileName": "GEMINI.md"
+  "version": "2.0.0",
+  "description": "Gemini & Antigravity-native Product Film Studio in code with Remotion: design-system discovery, multi-aspect motion kit, Vision QA, native BT.709 adaptive render, voiceover/SRT mastering, and cloud delivery.",
+  "contextFileName": "GEMINI.md",
+  "settings": [
+    {
+      "name": "Default Google Drive Folder ID",
+      "description": "Optional Google Drive folder ID where final rendered videos and posters upload automatically via gdrive.",
+      "envVar": "FILLMOTION_GDRIVE_FOLDER_ID",
+      "sensitive": false
+    },
+    {
+      "name": "Default Motion Blur Subframes",
+      "description": "Subframes per 60 fps output frame: auto (recommended), 4 (240fps blur), 2 (120fps blur), or 1 (60fps direct).",
+      "envVar": "FILLMOTION_DEFAULT_SUBFRAMES",
+      "sensitive": false
+    },
+    {
+      "name": "Default Render Concurrency",
+      "description": "Remotion headless browser concurrency: auto (recommended) or an integer (2-8).",
+      "envVar": "FILLMOTION_DEFAULT_CONCURRENCY",
+      "sensitive": false
+    },
+    {
+      "name": "Default VP9 Speed Preset",
+      "description": "WebM VP9 speed/quality preset: auto, quality, balanced, or fast.",
+      "envVar": "FILLMOTION_VP9_PRESET",
+      "sensitive": false
+    }
+  ]
 }

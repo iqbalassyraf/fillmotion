@@ -1,0 +1,12 @@
+description = "Start a new Fillmotion v2.0 product film: 4-sweep discovery, structured interview, BRAND.md, state ledger, and Remotion scaffold."
+prompt = """
+Start a Fillmotion v2.0 product film for the current repository. Optional brief: {{args}}
+
+Follow `skills/fillmotion/SKILL.md` strictly:
+1. Read `skills/fillmotion/SKILL.md`, `skills/fillmotion/references/discovery.md`, and `skills/fillmotion/references/interview.md`.
+2. Run 4 parallel read-only discovery sweeps (Rules & Claims, Tokens & Fonts, Logos & Components, Features & Demo Data). If the live preview server is running, tour it in the browser too.
+3. Run the structured interview (2 rounds using `ask_question` in Antigravity or concise numbered choices in Gemini CLI), covering placement/aspect ratio (`16:9`, `9:16`, `1:1`), duration, music or voiceover, top 3-4 real features, visual ingredients, and optional delivery destination (Google Drive / GitHub Release).
+4. Write `videos/BRAND.md` and initialize `videos/.fillmotion-state.json`.
+5. Run `scaffold.ts` (`npx tsx .../scripts/scaffold.ts --target .`) to set up the isolated Remotion `videos/` workspace with Tailwind v4 isolation, offline `@fontsource`, and `src/kit/`.
+6. Stop after summarizing discovery + scaffold readiness so `/fillmotion:story` can build the checkpoint.
+"""

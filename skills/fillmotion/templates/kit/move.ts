@@ -1,5 +1,5 @@
 import { step, type SpringConfig } from "./spring";
-import { clamp01 } from "./time";
+import { clamp01 } from "./grid";
 
 /**
  * Magic move: the same element travels from where it was to where the next

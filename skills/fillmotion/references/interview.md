@@ -1,40 +1,34 @@
 # Interview: ask what goes in
 
-The user decides what the film shows and which ingredients it uses. Ask after a quick discovery pass, so every option is concrete: name their real features, screens, components, logo and partners. Use Antigravity's `ask_question` tool (or present the same concise numbered choices directly if running in Gemini CLI):
-- at most 4 questions per call, 2 to 4 options each ("Other" is added automatically by `ask_question`)
-- `is_multi_select: true` where several answers fit
-- your recommendation first, marked "(Recommended)"
+The user decides what the film shows and which ingredients it uses. Ask only after quick discovery sweeps complete, so every option names real features, screens, and marks found in the codebase.
 
-Write every answer into `videos/BRAND.md` or the film prompt, so later decisions trace back to it.
+Use Antigravity's `ask_question` tool (at most 4 questions per round, 2–4 options per question, `is_multi_select: true` where multiple fit, putting your `(Recommended)` choice first) or present concise numbered choices in Gemini CLI. Save every decision in `videos/BRAND.md` and `videos/.fillmotion-state.json`.
 
-## Round 1: the brief
+## Round 1: The Brief
 
-| Question | Options (adapt to what you found) |
+| Question | Options (adapt to what discovery found) |
 |---|---|
-| Where will the film play? | Landing page, muted loop / Social, with sound / Launch or demo video, with sound |
-| How long? | 20 to 30 s / 30 to 45 s / 45 to 60 s / 60 to 90 s |
-| What music? | Your licensed track or stems / A royalty-free track I suggest / Silent |
-| Which features must it show? (multi) | The 3 or 4 strongest features you found, by their product names |
+| Where will the film play & aspect ratio? | Launch / demo video (`16:9`) / Landing page muted loop (`16:9`) / Social cut (`9:16` Vertical or `1:1` Square) |
+| How long? | `20 to 30 s` / `30 to 45 s` / `45 to 60 s` / `60 to 90 s` |
+| Audio & Voiceover? | Silent + clean internal beat grid / Licensed music track / Background track + voiceover script (`.vo.md` + `.srt` + `-14 LUFS` mix) / Voiceover script only (silent video now, VO overlay later) |
+| Which features must it show? (multi) | The 3–5 strongest discovered product features, named authentically |
 
-Add the format (16:9, 9:16, 1:1) if social is in play.
+## Round 2: Ingredients & Delivery
 
-## Round 2: the ingredients
-
-| Question | Options (offer only what the product can support) |
+| Question | Options (offer only what the product supports) |
 |---|---|
-| What carries the brand on screen? (multi) | Logo animation (it draws or reveals itself) / Their mascot or character (only if they have one) / Wordmark and tagline / Product UI only |
-| How do words appear? | Big punchlines between scenes, word by word / Short captions over the scenes / No words, the UI speaks |
-| How do scenes connect? | Magic moves (one element travels into the next scene) / One big canvas with camera moves / Clean cuts on the beat |
-| What else should it include? (multi) | Cursor interactions (clicks, typing) / Partner or integration logos / Proof moments (results, metrics, quotes) / Their brand texture or pattern (only if they have one) |
+| What carries the brand on screen? (multi) | Vector logo draw-on animation / Wordmark + ending lockup / Mascot (only if one exists) / UI only |
+| How do words appear? | Big Manrope punchlines between scenes (`<= 6` words) / Short fixed-band captions / UI & `.srt` captions only |
+| How do scenes connect? | Magic moves (`kit/move.ts`) / Continuous camera canvas (`kit/camera.ts`) / Clean beat cuts |
+| Extras & Delivery? (multi) | OS cursor interactions (`kit/cursor.tsx`) / Partner/cloud logos & proof metrics / Brand texture (`DraftingGrid`, grain) / Upload finished exports to Google Drive or GitHub Release |
 
-## Round 3 (only if needed)
+## Round 3 (only if ambiguities remain)
 
-- The ending: the tagline, a call to action, a URL, the logo lockup.
-- Claims: what they cannot promise, and any approval step the product requires.
-- Which real components or screens to feature (list what you found).
-- Dark or light, if the product has both.
+- **Ending lockup:** Exact tagline, CTA pill, domain URL, or co-brand footer.
+- **Cloud Destination:** If Google Drive or GitHub delivery was selected, confirm target Drive folder URL/ID (`## Delivery Destination` in `BRAND.md`) or release tag.
+- **Claims boundaries:** Human-in-the-loop caveats, forbidden pricing/ROI wording.
 
 ## Don't ask
 
-- What the code already answers: colors, fonts, radius, spacing.
-- Taste you can show instead: make 3 style frames and let them react. People answer pictures faster than questions.
+- Anything the code already answers (exact hex tokens, fonts, border radius, button gradients).
+- Visual polish taste best decided via pictures — show the **3 style frames** at checkpoint instead.

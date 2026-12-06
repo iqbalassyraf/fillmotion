@@ -1,0 +1,9 @@
+description = "Render final native BT.709 deliverables via scripts/render.ts, decode-verify via verify.py, archive vN, and upload to Drive/GitHub if configured."
+prompt = """
+Execute final production rendering, verification, archival, and delivery for `{{args}}`:
+1. Read `skills/fillmotion/references/render.md` and `skills/fillmotion/references/delivery.md`. Check `videos/BRAND.md` (`## Delivery Destination`) and `videos/.fillmotion-state.json`.
+2. Run `scripts/doctor.ts --json` to confirm optimal `--subframes`, `--concurrency`, and `--vp9-preset`. On cloud VMs (`<= 3` vCPUs), run staged passes (`--only master`, `--only mp4,extras`, `--only webm`) so no command hits timeout limits, ensuring `--color-space bt709` is native.
+3. Run `scripts/verify.py out/<film> --duration <DURATION> --bg <R,G,B>` (plus `--probe` points and `--expect-audio` if unmuted) across every `.mp4` and `.webm`. Must exit `0`.
+4. Regenerate final `contact.png` & `handoffs.png` from the final encoded `1080p60.mp4` via `scripts/sheets.ts` and inspect them visually alongside `poster.jpg` and `loop-seam.png`.
+5. Archive deliverables into `out/<film>/vN/` (keep every version), record metrics in `.fillmotion-state.json`, and if a Google Drive folder (`## Delivery Destination` or `FILLMOTION_GDRIVE_FOLDER_ID`) or GitHub Release delivery was requested, upload cleanly using `gdrive mutate upload` (without altering permissions) and emit `.url.json` bookmarks. Never commit or push code unless explicitly asked.
+"""

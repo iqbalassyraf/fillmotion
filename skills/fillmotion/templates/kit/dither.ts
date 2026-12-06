@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-import { clamp01 } from "./time";
+import { clamp01 } from "./grid";
 
 /** The 4x4 Bayer matrix, normalized 0..1. A cell lights when BAYER[row & 3][col & 3] < value. */
 export const BAYER = [

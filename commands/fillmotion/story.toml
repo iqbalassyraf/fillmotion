@@ -1,0 +1,9 @@
+description = "Write film prompt & beat grid (cues.ts), export beat sheet via vo.ts, render 3 style frames, and pause at checkpoint."
+prompt = """
+Design the story and render the 3-frame style checkpoint for the active Fillmotion film (`{{args}}`):
+1. Read `videos/BRAND.md` (source of truth), `videos/.fillmotion-state.json`, `skills/fillmotion/references/story.md`, and `skills/fillmotion/references/ingredients.md`.
+2. If the film uses music, run `scripts/beats.py` + `scripts/audio-edit.py` first so `cues.ts` locks to real bar numbers (`GRID` + `b(bar, beat, fraction)`). If silent, lock `GRID` to `120 BPM` (1 bar = 2.0s).
+3. Write `videos/<film>-prompt.md` and `src/videos/<film>/cues.ts`, exporting `DURATION`, `CUES`, and `BEATS`.
+4. Run `scripts/vo.ts` to generate `videos/<film>-beats.md` cleanly from `cues.ts`.
+5. Build `StyleFrames.tsx` and render the 3 required style frames (`opening`, `strongest` / `feature`, and a logo/mascot `pose-sheet` if animating marks) using `scripts/stills.ts`, inspect each PNG visually (`view_file` / vision), fix any token/layout defect, and stop at the checkpoint for user approval.
+"""

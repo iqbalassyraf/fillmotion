@@ -1,0 +1,12 @@
+description = "Generate time-coded voiceover script & .srt captions from cues.ts (vo.ts), or mix/master voiceover audio onto an existing MP4 (mix.py)."
+prompt = """
+Handle voiceover script generation, subtitle generation, or audio mastering for `{{args}}`:
+1. Read `skills/fillmotion/references/voiceover.md`.
+2. If no recorded audio path is passed (script / captions mode):
+   - Extract cues and beat rows from `src/videos/<film>/cues.ts` (and `demo-data.ts` + claims rules in `videos/BRAND.md`).
+   - Author concise, natural voice lines matched to each act's duration (`130-145 WPM` executive pace, max `160 WPM` per beat, leaving silence/breathing room on punchline beats if desired).
+   - Run `scripts/vo.ts` to produce `videos/<film>-vo.md` (with WPM per beat + pronunciation table + teleprompter script) and `videos/<film>.srt`.
+3. If an audio recording (`.wav` / `.mp3` / `.m4a`) is provided alongside an existing rendered `.mp4`:
+   - Run `scripts/mix.py` (`--video ... --vo ... [--music ...] [--srt ...] --out ...`) which stream-copies video (`-c:v copy`), normalizes speech to `-14 LUFS`, applies clean music sidechain ducking (`-12 dB`), and muxes optional soft `.srt` subtitles.
+   - Verify the mastered file with `scripts/verify.py ... --expect-audio`, and upload to `## Delivery Destination` if configured.
+"""

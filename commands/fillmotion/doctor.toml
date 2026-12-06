@@ -1,0 +1,11 @@
+description = "Run Fillmotion environment & hardware preflight check (CPU, RAM, FFmpeg filters, Python/uv, Remotion, Chromium)."
+prompt = """
+Inspect the current workspace and host readiness for Fillmotion v2.0 before rendering:
+1. Run `doctor.ts` (`npx tsx videos/scripts/doctor.ts` if scaffolded inside `videos/`, or `npx tsx ${extensionPath}/skills/fillmotion/scripts/doctor.ts` — falling back to `skills/fillmotion/scripts/doctor.ts` in local extension repos).
+2. Also check `bash` preinstalled video dependencies (`python3`, `uv`, `ffmpeg`) and whether Google Drive / GitHub delivery CLIs are available.
+3. Report:
+   - CPU cores & available RAM
+   - Active FFmpeg binary and filter status (`tmix`, `tile`, `select`, `loudnorm`, `sidechaincompress`, `-fps_mode vfr`)
+   - Recommended flags for `render.ts` (`--subframes`, `--concurrency`, `--vp9-preset`, staged `--only` advice for cloud VMs)
+4. Target directory / user context: {{args}}
+"""
